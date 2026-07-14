@@ -1,0 +1,35 @@
+buildscript {
+  repositories {
+    mavenCentral()
+    gradlePluginPortal()
+  }
+}
+
+allprojects {
+  repositories {
+    mavenCentral()
+  }
+
+  ext {
+    appName = 'TransitTrouble'
+    projectVersion = '1.0.0'
+    gdxVersion = '1.12.1'
+    aiVersion = '1.8.2'
+    visUiVersion = '1.5.8'
+  }
+}
+
+subprojects {
+  apply plugin: 'eclipse'
+  apply plugin: 'idea'
+}
+
+buildscript {
+  repositories {
+    mavenCentral()
+    gradlePluginPortal()
+  }
+  dependencies {
+    classpath "io.github.fourlastor:construo:2.1.0"
+  }
+}

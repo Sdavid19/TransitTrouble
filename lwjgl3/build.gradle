@@ -1,0 +1,55 @@
+plugins {
+  id 'application'
+  id 'eclipse'
+}
+
+application {
+  mainClass = 'com.transit_trouble.lwjgl3.Lwjgl3Launcher'
+  applicationName = rootProject.ext.appName
+}
+
+sourceSets {
+  main {
+    resources {
+      srcDirs += [rootProject.file('assets')]
+    }
+  }
+}
+
+java {
+  sourceCompatibility = JavaVersion.VERSION_17
+  targetCompatibility = JavaVersion.VERSION_17
+}
+
+dependencies {
+  implementation project(':core')
+
+  implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
+  implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+  implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+}
+
+run {
+  workingDir = rootProject.file('assets')
+
+  if (System.properties['os.name'].toLowerCase().contains('mac')) {
+    jvmArgs += "-XstartOnFirstThread"
+  }
+}
+
+jar {
+  archiveFileName.set("${rootProject.ext.appName}-${rootProject.ext.projectVersion}.jar")
+  duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+  dependsOn configurations.runtimeClasspath
+
+  from {
+    configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+  }
+
+  manifest {
+    attributes 'Main-Class': application.mainClass
+  }
+}
+
+eclipse.project.name = rootProject.ext.appName + '-lwjgl3'

@@ -1,0 +1,80 @@
+plugins {
+  id 'java-library'
+  id 'eclipse'
+  id 'jacoco'
+}
+
+repositories {
+  mavenCentral()
+}
+
+dependencies {
+  api "com.badlogicgames.gdx:gdx:$gdxVersion"
+  api "com.badlogicgames.gdx:gdx-ai:$aiVersion"
+  api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
+  api "com.kotcrab.vis:vis-ui:$visUiVersion"
+
+  testImplementation "com.badlogicgames.gdx:gdx-backend-headless:$gdxVersion"
+  testImplementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+
+  testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+  testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+  testImplementation 'org.mockito:mockito-core:5.11.0'
+}
+
+test {
+  useJUnitPlatform()
+
+  testLogging {
+    events "failed", "skipped", "passed", "started"
+    showStandardStreams = false
+    exceptionFormat = "short"
+  }
+
+  finalizedBy jacocoTestReport
+
+  afterTest { descriptor, result ->
+    println("${descriptor.className} > ${descriptor.name} = ${result.resultType}")
+  }
+}
+
+jacocoTestReport {
+  dependsOn test
+
+  reports {
+    xml.required = true
+    html.required = true
+  }
+
+  afterEvaluate {
+    classDirectories.setFrom(files(classDirectories.files.collect {
+      fileTree(dir: it, exclude: [
+              '**/screens/**',
+              '**/ui/**',
+              '**/lwjgl3/**',
+              '**/controllers/**',
+              '**/GameEngine.'
+      ])
+    }))
+  }
+}
+
+jacocoTestCoverageVerification {
+  dependsOn jacocoTestReport
+
+  violationRules {
+    rule {
+      element = 'BUNDLE'
+
+      limit {
+        counter = 'INSTRUCTION'
+        value = 'COVEREDRATIO'
+        minimum = 0.20
+      }
+    }
+  }
+}
+check.dependsOn jacocoTestCoverageVerification
+
+eclipse.project.name = appName + '-core'
+
